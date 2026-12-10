@@ -336,6 +336,7 @@ jobs:
         uses: actions/setup-go@v5
         with:
           go-version: '1.22'
+          cache-dependency-path: sdk/go/entdb/go.sum
 
       - name: Verify Go SDK builds
         working-directory: sdk/go/entdb
@@ -438,12 +439,8 @@ jobs:
   build-cli-binaries:
     name: Build entdbctl release binaries
     runs-on: ubuntu-latest
-    # Run after create-release so the GitHub Release exists by
-    # the time goreleaser tries to attach assets to it (mode:
-    # append in .goreleaser.yaml).
-    needs: [create-release]
     permissions:
-      contents: write
+      contents: read
     steps:
       - uses: actions/checkout@v4
         with:
@@ -453,6 +450,7 @@ jobs:
         uses: actions/setup-go@v5
         with:
           go-version: '1.22'
+          cache-dependency-path: sdk/go/entdb/go.sum
 
       - name: Run GoReleaser
         uses: goreleaser/goreleaser-action@v6
@@ -460,27 +458,30 @@ jobs:
           distribution: goreleaser
           version: '~> v2'
           workdir: sdk/go/entdb
-          args: release --clean
+          args: release --skip=publish --clean
         env:
           GITHUB_TOKEN: ${{ secrets.GITHUB_TOKEN }}
 
+      - name: Upload entdbctl artifacts
+        uses: actions/upload-artifact@v4
+        with:
+          name: cli-dist
+          path: |
+            sdk/go/entdb/dist/*.tar.gz
+            sdk/go/entdb/dist/*.zip
+            sdk/go/entdb/dist/*_checksums.txt
+          if-no-files-found: error
+          retention-days: 1
+
   # Cross-compile entdb-schema for every (OS × arch) we ship as a
   # downloadable release artifact, archive each, and attach to the
-  # GitHub Release. Matches the issue #488 AC7 ask: the binary is
-  # distributable as a release artifact and as a ghcr image (the
-  # image is already produced by the matrix above; this job covers
-  # the plain-archive path that the schema-compat CI workflow
-  # consumes via `curl … releases/download/…`).
-  #
-  # Pure-Go binary — no CGO, no SQLite, no gRPC server runtime — so
-  # cross-compilation is a flag swap. Build all platforms on a
-  # single Linux runner.
+  # GitHub Release. Runs in parallel with `build` and `merge` to avoid
+  # adding serial latency after the manifest merge.
   build-schema-binaries:
     name: Build entdb-schema release binaries
     runs-on: ubuntu-latest
-    needs: [create-release]
     permissions:
-      contents: write
+      contents: read
     strategy:
       fail-fast: false
       matrix:
@@ -519,7 +520,6 @@ jobs:
           GOARCH: ${{ matrix.goarch }}
         run: |
           set -euo pipefail
-          VER="${GITHUB_REF_NAME#v}"
           BIN_NAME="entdb-schema"
           if [ "${{ matrix.goos }}" = "windows" ]; then
             BIN_NAME="entdb-schema.exe"
@@ -542,8 +542,6 @@ jobs:
           else
             tar -czf "/tmp/release-out/${ARCHIVE_BASE}.tar.gz" *
           fi
-          # Per-archive SHA256 for users who verify downloads. The
-          # checksum file lives next to the archive in the release.
           cd /tmp/release-out
           if command -v sha256sum >/dev/null; then
             sha256sum "${ARCHIVE_BASE}.${{ matrix.archive }}" \
@@ -554,12 +552,13 @@ jobs:
           fi
           ls -lh /tmp/release-out
 
-      - name: Attach archive to GitHub Release
-        uses: softprops/action-gh-release@v1
+      - name: Upload entdb-schema artifact
+        uses: actions/upload-artifact@v4
         with:
-          files: |
-            /tmp/release-out/entdb-schema-${{ github.ref_name }}-${{ matrix.goos }}-${{ matrix.goarch }}.${{ matrix.archive }}
-            /tmp/release-out/entdb-schema-${{ github.ref_name }}-${{ matrix.goos }}-${{ matrix.goarch }}.${{ matrix.archive }}.sha256
+          name: schema-dist-${{ matrix.goos }}-${{ matrix.goarch }}
+          path: /tmp/release-out/*
+          if-no-files-found: error
+          retention-days: 1
 
   create-release:
     name: Create GitHub Release
@@ -636,52 +635,47 @@ jobs:
   # ordering bug that surfaced in v2.1.2 (where SBOMs landed as
   # workflow artifacts only and had to be manually retrofitted).
   attach-sboms-to-release:
-    name: Attach SBOMs to GitHub Release
+    name: Attach SBOMs & binaries to GitHub Release
     runs-on: ubuntu-latest
-    needs: [merge, create-release]
+    needs: [merge, create-release, build-cli-binaries, build-schema-binaries]
     permissions:
       contents: write
     steps:
       - name: Download SBOM artifacts
         uses: actions/download-artifact@v4
         with:
-          # Both matrix legs (server + schema) upload under their pinned
-          # names; this fetches them into ./sboms/<name>/<name>.spdx.json.
           pattern: sbom-*.spdx.json
           path: sboms
           merge-multiple: false
 
-      - name: Stage SBOMs with versioned filenames
-        # The release-asset name carries the tag so consumers can pick
-        # the right SBOM for the image digest they're running, matching
-        # the entdb-schema / entdbctl asset naming convention on the
-        # same release.
+      - name: Download CLI and schema release archives
+        uses: actions/download-artifact@v4
+        with:
+          pattern: "*dist*"
+          path: dist-assets
+          merge-multiple: true
+
+      - name: Stage release assets
         run: |
           set -euo pipefail
-          mkdir -p /tmp/sbom-assets
+          mkdir -p /tmp/release-assets
           for target in server schema; do
             src="sboms/sbom-${target}.spdx.json/sbom-${target}.spdx.json"
             if [ -f "$src" ]; then
-              cp "$src" "/tmp/sbom-assets/sbom-${target}-${GITHUB_REF_NAME}.spdx.json"
+              cp "$src" "/tmp/release-assets/sbom-${target}-${GITHUB_REF_NAME}.spdx.json"
             else
               echo "::warning::SBOM artifact for ${target} not found at ${src}"
             fi
           done
-          ls -lh /tmp/sbom-assets
+          cp dist-assets/* /tmp/release-assets/
+          ls -lh /tmp/release-assets
 
-      - name: Upload SBOMs to GitHub Release
+      - name: Upload assets to GitHub Release
         env:
           GH_TOKEN: ${{ secrets.GITHUB_TOKEN }}
-        # --repo is REQUIRED — this job intentionally skips
-        # actions/checkout (the SBOMs come in via download-artifact),
-        # so the runner has no .git directory for `gh release upload`
-        # to infer the repo from. v2.1.3 failed exactly here ('fatal:
-        # not a git repository'); v2.1.4 is the first release where
-        # this lands without a manual retrofit.
         run: |
           set -euo pipefail
           gh release upload "$GITHUB_REF_NAME" \
-            /tmp/sbom-assets/sbom-server-"$GITHUB_REF_NAME".spdx.json \
-            /tmp/sbom-assets/sbom-schema-"$GITHUB_REF_NAME".spdx.json \
+            /tmp/release-assets/* \
             --clobber \
             --repo "${{ github.repository }}"
