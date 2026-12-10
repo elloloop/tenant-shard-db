@@ -10,6 +10,7 @@ env:
   PYTHON_VERSION: "3.11"
   REGISTRY: ghcr.io
   IMAGE_NAME: ${{ github.repository }}
+  DOCKER_BUILDKIT: "1"
 
 jobs:
   # Compute which kinds of files changed so heavy jobs can skip when
@@ -407,7 +408,7 @@ jobs:
   e2e-tests:
     name: E2E Tests
     runs-on: ubuntu-latest
-    needs: [changes, docker-build]
+    needs: [changes]
     if: needs.changes.outputs.docker == 'true' || needs.changes.outputs.python == 'true' || needs.changes.outputs.go == 'true'
     steps:
       - uses: actions/checkout@v4

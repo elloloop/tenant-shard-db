@@ -21,12 +21,15 @@
 # =============================================================================
 FROM golang:1.26-bookworm AS builder
 
+ARG TARGETARCH
+
 WORKDIR /src
 
 # Cache modules layer separately from source. The Go server module lives
 # at server/go (separate go.mod from the SDK).
 COPY server/go/go.mod server/go/go.sum ./server/go/
-RUN cd server/go && go mod download
+RUN --mount=type=cache,target=/go/pkg/mod \
+    cd server/go && go mod download
 
 # Bring in the rest of the Go server source.
 COPY server/go/ ./server/go/
@@ -35,7 +38,9 @@ COPY server/go/ ./server/go/
 # `gcr.io/distroless/static-debian12`. No SQLite, no Kafka, no gRPC
 # server runtime — entdb-schema only links internal/schema +
 # encoding/json, so the build is fast and the artifact is tiny.
-RUN cd server/go && \
+RUN --mount=type=cache,target=/go/pkg/mod \
+    --mount=type=cache,id=entdb-schema-go-build-${TARGETARCH},target=/root/.cache/go-build \
+    cd server/go && \
     CGO_ENABLED=0 GOOS=linux go build \
         -trimpath -ldflags="-s -w" \
         -o /entdb-schema \

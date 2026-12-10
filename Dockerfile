@@ -24,12 +24,15 @@
 # =============================================================================
 FROM golang:1.26-bookworm AS builder
 
+ARG TARGETARCH
+
 WORKDIR /src
 
 # Cache modules layer separately from source. The Go server module lives
 # at server/go (separate go.mod from the SDK).
 COPY server/go/go.mod server/go/go.sum ./server/go/
-RUN cd server/go && go mod download
+RUN --mount=type=cache,target=/go/pkg/mod \
+    cd server/go && go mod download
 
 # Bring in the rest of the Go server source.
 COPY server/go/ ./server/go/
@@ -37,7 +40,9 @@ COPY server/go/ ./server/go/
 # CGO is required by github.com/mutecomm/go-sqlcipher/v4. Release builds
 # run on native amd64/arm64 runners, so no cross-compiled cgo toolchain
 # is needed here.
-RUN cd server/go && \
+RUN --mount=type=cache,target=/go/pkg/mod \
+    --mount=type=cache,id=entdb-server-go-build-${TARGETARCH},target=/root/.cache/go-build \
+    cd server/go && \
     CGO_ENABLED=1 GOOS=linux go build \
         -trimpath -ldflags="-s -w" \
         -o /entdb-server \
