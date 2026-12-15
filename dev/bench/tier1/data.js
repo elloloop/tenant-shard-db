@@ -1,5 +1,5 @@
 window.BENCHMARK_DATA = {
-  "lastUpdate": 1780591264259,
+  "lastUpdate": 1797341444051,
   "repoUrl": "https://github.com/elloloop/tenant-shard-db",
   "entries": {
     "Benchmark": [
@@ -12744,6 +12744,114 @@ window.BENCHMARK_DATA = {
             "unit": "iter/sec",
             "range": "stddev: 0.0020495166843250805",
             "extra": "mean: 9.484409611766027 msec\nrounds: 85"
+          }
+        ]
+      },
+      {
+        "commit": {
+          "author": {
+            "email": "arun88m@gmail.com",
+            "name": "Arun Saragadam",
+            "username": "iarunsaragadam"
+          },
+          "committer": {
+            "email": "noreply@github.com",
+            "name": "GitHub",
+            "username": "web-flow"
+          },
+          "distinct": true,
+          "id": "57f72dd1c0fb4740de2c28de81dd8cbd5bc58988",
+          "message": "ci: parallelize e2e/release builds and cache Go image builds (#685)\n\n* ci: parallelize e2e/release builds and cache Go image builds\n\n* fix(ci): resolve protobuf 7, Go 1.27, and security CVEs and speed up CI/release pipelines\n\n* ci: remove setup-uv lockfile cache option without uv.lock",
+          "timestamp": "2026-12-15T18:59:10+05:30",
+          "tree_id": "17bc3eb1095201c98c6d8571b6f22390c937e43f",
+          "url": "https://github.com/elloloop/tenant-shard-db/commit/57f72dd1c0fb4740de2c28de81dd8cbd5bc58988"
+        },
+        "date": 1797341443180,
+        "tool": "pytest",
+        "benches": [
+          {
+            "name": "tests/python/benchmarks/bench_entdb.py::test_entdb_health",
+            "value": 5997.632303795421,
+            "unit": "iter/sec",
+            "range": "stddev: 0.0000439031306227646",
+            "extra": "mean: 166.73246196956424 usec\nrounds: 1249"
+          },
+          {
+            "name": "tests/python/benchmarks/bench_entdb.py::test_entdb_get_node",
+            "value": 3396.3303930200586,
+            "unit": "iter/sec",
+            "range": "stddev: 0.00005149286572525577",
+            "extra": "mean: 294.4354300910012 usec\nrounds: 1316"
+          },
+          {
+            "name": "tests/python/benchmarks/bench_entdb.py::test_entdb_get_nodes_batch",
+            "value": 1679.2223963776742,
+            "unit": "iter/sec",
+            "range": "stddev: 0.00009105891218711613",
+            "extra": "mean: 595.5137343077038 usec\nrounds: 1163"
+          },
+          {
+            "name": "tests/python/benchmarks/bench_entdb.py::test_entdb_query_nodes",
+            "value": 738.9515626068711,
+            "unit": "iter/sec",
+            "range": "stddev: 0.0001915764927086252",
+            "extra": "mean: 1.3532686722688603 msec\nrounds: 595"
+          },
+          {
+            "name": "tests/python/benchmarks/bench_entdb.py::test_entdb_execute_atomic_create_node",
+            "value": 2461.5569191897307,
+            "unit": "iter/sec",
+            "range": "stddev: 0.0008920233475765431",
+            "extra": "mean: 406.2469537893804 usec\nrounds: 1623"
+          },
+          {
+            "name": "tests/python/benchmarks/bench_entdb.py::test_entdb_execute_atomic_create_node_and_edge",
+            "value": 2718.819851345506,
+            "unit": "iter/sec",
+            "range": "stddev: 0.0004922181889698584",
+            "extra": "mean: 367.80664210065777 usec\nrounds: 2171"
+          },
+          {
+            "name": "tests/python/benchmarks/bench_entdb.py::test_entdb_execute_atomic_update_node",
+            "value": 2646.4132084777084,
+            "unit": "iter/sec",
+            "range": "stddev: 0.0009448284508893958",
+            "extra": "mean: 377.86993988562665 usec\nrounds: 2096"
+          },
+          {
+            "name": "tests/python/benchmarks/bench_entdb.py::test_entdb_get_edges_from",
+            "value": 1863.0841955069336,
+            "unit": "iter/sec",
+            "range": "stddev: 0.00012748630539245992",
+            "extra": "mean: 536.7443953481159 usec\nrounds: 43"
+          },
+          {
+            "name": "tests/python/benchmarks/bench_entdb.py::test_entdb_get_edges_to",
+            "value": 1346.0563403413537,
+            "unit": "iter/sec",
+            "range": "stddev: 0.00173861767747895",
+            "extra": "mean: 742.9109540440221 usec\nrounds: 544"
+          },
+          {
+            "name": "tests/python/benchmarks/bench_entdb.py::test_entdb_get_connected_nodes",
+            "value": 2069.9851172781546,
+            "unit": "iter/sec",
+            "range": "stddev: 0.00008732863124730062",
+            "extra": "mean: 483.095260759609 usec\nrounds: 1580"
+          },
+          {
+            "name": "tests/python/benchmarks/bench_entdb.py::test_entdb_search_nodes",
+            "value": 4103.5620067838045,
+            "unit": "iter/sec",
+            "range": "stddev: 0.00004424882933836602",
+            "extra": "mean: 243.690724874353 usec\nrounds: 2388"
+          },
+          {
+            "name": "tests/python/benchmarks/bench_entdb.py::test_entdb_mailbox_like_list",
+            "value": 215.09248107690667,
+            "unit": "iter/sec",
+            "range": "stddev: 0.00017544502772722003",
+            "extra": "mean: 4.649162978609413 msec\nrounds: 187"
           }
         ]
       }
