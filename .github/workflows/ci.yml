@@ -76,8 +76,6 @@ jobs:
     steps:
       - uses: actions/checkout@v4
       - uses: astral-sh/setup-uv@v4
-        with:
-          enable-cache: true
       - run: uv python install ${{ env.PYTHON_VERSION }}
 
       - name: Run ruff
@@ -94,8 +92,6 @@ jobs:
     steps:
       - uses: actions/checkout@v4
       - uses: astral-sh/setup-uv@v4
-        with:
-          enable-cache: true
       - run: uv python install ${{ env.PYTHON_VERSION }}
       - run: |
           uv venv
@@ -133,8 +129,6 @@ jobs:
         run: go build -o /tmp/entdb-server ./cmd/entdb-server
 
       - uses: astral-sh/setup-uv@v4
-        with:
-          enable-cache: true
       - run: uv python install ${{ env.PYTHON_VERSION }}
       - run: |
           uv venv
@@ -173,8 +167,6 @@ jobs:
         run: go build -o /tmp/entdb-server ./cmd/entdb-server
 
       - uses: astral-sh/setup-uv@v4
-        with:
-          enable-cache: true
       - run: uv python install ${{ env.PYTHON_VERSION }}
       - run: |
           uv venv
