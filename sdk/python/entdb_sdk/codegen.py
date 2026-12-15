@@ -309,7 +309,8 @@ def _extract_field(fd) -> FieldInfo:
     enum_str = fext.enum_values if fext is not None else ""
     enum_values = tuple(v.strip() for v in enum_str.split(",") if v.strip()) if enum_str else None
 
-    kind = _resolve_kind(fd.type, fd.label, kind_override)
+    label = 3 if getattr(fd, "is_repeated", False) else getattr(fd, "label", 1)
+    kind = _resolve_kind(fd.type, label, kind_override)
     if enum_values and kind == "str":
         kind = "enum"
 

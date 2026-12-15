@@ -10,6 +10,7 @@ env:
   PYTHON_VERSION: "3.11"
   REGISTRY: ghcr.io
   IMAGE_NAME: ${{ github.repository }}
+  DOCKER_BUILDKIT: "1"
 
 jobs:
   # Compute which kinds of files changed so heavy jobs can skip when
@@ -120,7 +121,7 @@ jobs:
       - uses: actions/checkout@v4
       - uses: actions/setup-go@v5
         with:
-          go-version: '1.25.11'
+          go-version: '1.27.5'
           cache-dependency-path: server/go/go.sum
 
       - name: Build Go entdb-server
@@ -133,12 +134,12 @@ jobs:
           uv venv
           uv pip install -e ./sdk/python \
             "pytest>=8.0.0" "pytest-asyncio>=0.23.0" "pytest-cov>=4.1.0" \
-            "pytest-timeout>=2.2.0" "httpx>=0.26.0" "grpcio-tools>=1.60.0"
+            "pytest-timeout>=2.2.0" "httpx>=0.26.0" "grpcio-tools>=1.60.0" pytest-xdist==3.5.0
 
       - name: Run integration suite against Go server
         env:
           ENTDB_GO_BINARY: /tmp/entdb-server
-        run: uv run pytest tests/python/integration -v
+        run: uv run pytest tests/python/integration -v -n auto
 
   # Issue #40: docs are generated from code + examples are tested.
   #   1. regenerate docs/generated/ and fail if the checked-in copy is
@@ -156,7 +157,7 @@ jobs:
       - uses: actions/checkout@v4
       - uses: actions/setup-go@v5
         with:
-          go-version: '1.25.11'
+          go-version: '1.27.5'
           cache-dependency-path: |
             server/go/go.sum
             sdk/go/entdb/go.sum
@@ -208,7 +209,7 @@ jobs:
       # the YAML simple.
       - uses: actions/setup-go@v5
         with:
-          go-version: '1.25.11'
+          go-version: '1.27.5'
           cache-dependency-path: server/go/go.sum
 
       # Prefer the released entdb-schema binary (issue #488 AC7). Fall
@@ -310,7 +311,7 @@ jobs:
       - uses: actions/checkout@v4
       - uses: actions/setup-go@v5
         with:
-          go-version: '1.25.11'
+          go-version: '1.27.5'
           cache-dependency-path: server/go/go.sum
 
       - name: go vet
@@ -334,7 +335,7 @@ jobs:
       - uses: actions/checkout@v4
       - uses: actions/setup-go@v5
         with:
-          go-version: '1.25.11'
+          go-version: '1.27.5'
           cache-dependency-path: |
             sdk/go/entdb/go.sum
             server/go/go.sum
@@ -364,7 +365,7 @@ jobs:
       - uses: actions/checkout@v4
       - uses: actions/setup-go@v5
         with:
-          go-version: '1.25.11'
+          go-version: '1.27.5'
           cache-dependency-path: server/go/go.sum
       - uses: bufbuild/buf-setup-action@v1
         with:
@@ -400,14 +401,14 @@ jobs:
           context: .
           push: false
           tags: ${{ env.IMAGE_NAME }}:test
-          cache-from: type=gha
-          cache-to: type=gha,mode=max
+          cache-from: type=gha,scope=server-amd64
+          cache-to: ${{ github.event_name == 'push' && 'type=gha,mode=max,scope=server-amd64' || '' }}
           target: server
 
   e2e-tests:
     name: E2E Tests
     runs-on: ubuntu-latest
-    needs: [changes, docker-build]
+    needs: [changes]
     if: needs.changes.outputs.docker == 'true' || needs.changes.outputs.python == 'true' || needs.changes.outputs.go == 'true'
     steps:
       - uses: actions/checkout@v4
@@ -446,7 +447,7 @@ jobs:
       - uses: actions/checkout@v4
       - uses: actions/setup-go@v5
         with:
-          go-version: '1.25.11'
+          go-version: '1.27.5'
           cache: false
       - name: Install govulncheck
         run: go install golang.org/x/vuln/cmd/govulncheck@latest
@@ -486,6 +487,7 @@ jobs:
         # advisory when the upstream fix is pending, and record the
         # reason in SECURITY.md.
         run: |
+          pip install --upgrade pip setuptools wheel
           pip install -e ./sdk/python
           pip-audit --strict
 
