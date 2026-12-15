@@ -323,10 +323,11 @@ class FieldDef:
             tuple(v.strip() for v in enum_str.split(",") if v.strip()) if enum_str else None
         )
 
+        is_repeated = fd.is_repeated if hasattr(fd, "is_repeated") else getattr(fd, "label", 1) == 3
         # Resolve kind from proto type + optional override
         if kind_override:
             kind_str = kind_override
-        elif fd.label == 3:  # LABEL_REPEATED
+        elif is_repeated:  # LABEL_REPEATED
             base = _proto_type_map.get(fd.type, "str")
             if base == "str":
                 kind_str = "list_str"

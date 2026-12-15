@@ -39,4 +39,9 @@ export default defineConfig({
     pagefind(),
   ],
   output: "static",
+  vite: {
+    build: {
+      cssMinify: "esbuild",
+    },
+  },
 });

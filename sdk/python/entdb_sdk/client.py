@@ -100,6 +100,15 @@ def _node_type_id_from_descriptor(descriptor: Any, *, kind: str = "node") -> int
     )
 
 
+def _is_field_repeated(fd: Any) -> bool:
+    """Return whether a protobuf descriptor represents a repeated field across protobuf 4–7+."""
+    if hasattr(fd, "is_repeated"):
+        return bool(fd.is_repeated)
+    from google.protobuf.descriptor import FieldDescriptor
+
+    return getattr(fd, "label", None) == FieldDescriptor.LABEL_REPEATED
+
+
 def _proto_payload_from_set_fields(msg: Any) -> dict[str, Any]:
     """Return a name-keyed payload dict containing only SET fields.
 
@@ -125,7 +134,7 @@ def _proto_payload_from_set_fields(msg: Any) -> dict[str, Any]:
         # Repeated fields and nested messages: defer to MessageToDict
         # for JSON-friendly conversion, then take the right key.
         is_message = fd.type == FieldDescriptor.TYPE_MESSAGE
-        is_repeated = fd.label == FieldDescriptor.LABEL_REPEATED
+        is_repeated = _is_field_repeated(fd)
         if is_message or is_repeated:
             sub = MessageToDict(msg, preserving_proto_field_name=True)
             if fd.name in sub:
@@ -177,7 +186,7 @@ def _proto_payload_from_named_fields(msg: Any, fields: list[str]) -> dict[str, A
             raise UnknownFieldError(name, msg.DESCRIPTOR.name, suggestions)
 
         is_message = fd.type == FieldDescriptor.TYPE_MESSAGE
-        is_repeated = fd.label == FieldDescriptor.LABEL_REPEATED
+        is_repeated = _is_field_repeated(fd)
         if is_message or is_repeated:
             # Defer composite shapes to MessageToDict, same as the
             # set-fields path; explicit-zero is a scalar concern.
