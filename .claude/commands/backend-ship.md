@@ -32,11 +32,10 @@ Execute in order, stop on failure:
 - Comment on issue
 - **Stop if failed** — offer to fix
 
-### 4. Principal engineer review (same as `/review`)
-- Read every file you wrote or changed
+### 4. Principal engineer review (optional — only when requested, single review)
+- Only if requested, read every file you wrote or changed in one single-review pass (same checklist as `/review`)
 - Check: security, error handling, performance, correctness, tests, scope
-- Fix any issues found
-- Comment on issue with review results
+- Fix any issues found and comment on the issue with review results
 - **Stop if unfixable issues**
 
 ### 5. Docker integration (same as `/backend-docker`)

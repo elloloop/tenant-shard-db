@@ -379,11 +379,11 @@ jobs:
         run: |
           VER="${GITHUB_REF_NAME#v}"
           MODULE="github.com/elloloop/tenant-shard-db/sdk/go/entdb/v2"
-          curl -fsSL "https://proxy.golang.org/${MODULE}/@v/v${VER}.info" || \
+          curl -fsSL --max-time 5 "https://proxy.golang.org/${MODULE}/@v/v${VER}.info" || \
             echo "Module proxy will index within ~30 minutes"
           # Warm the plugin module too so `go install` resolves promptly.
           TOOLS_MODULE="github.com/elloloop/tenant-shard-db/tools/protoc-gen-entdb-keys/v2"
-          curl -fsSL "https://proxy.golang.org/${TOOLS_MODULE}/@v/v${VER}.info" || \
+          curl -fsSL --max-time 5 "https://proxy.golang.org/${TOOLS_MODULE}/@v/v${VER}.info" || \
             echo "Tools module proxy will index within ~30 minutes"
 
   publish-pypi:
