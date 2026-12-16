@@ -129,6 +129,7 @@ services:
   # `docker compose restart server` from inside the container.
   # ==========================================================================
   e2e-tests:
+    image: entdb-e2e-runner:test
     build:
       context: ../../..
       dockerfile: tests/python/e2e/Dockerfile.e2e

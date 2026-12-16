@@ -413,7 +413,29 @@ jobs:
     steps:
       - uses: actions/checkout@v4
       - uses: docker/setup-buildx-action@v3
-      - run: |
+      - name: Build server image from cache
+        uses: docker/build-push-action@v5
+        with:
+          context: .
+          file: Dockerfile
+          target: server
+          load: true
+          push: false
+          tags: entdb-server-go:test
+          cache-from: type=gha,scope=server-amd64
+      - name: Build e2e runner image from cache
+        uses: docker/build-push-action@v5
+        with:
+          context: .
+          file: tests/python/e2e/Dockerfile.e2e
+          load: true
+          push: false
+          tags: entdb-e2e-runner:test
+          cache-from: type=gha,scope=e2e-runner
+          cache-to: ${{ github.event_name == 'push' && 'type=gha,mode=max,scope=e2e-runner' || '' }}
+      - env:
+          SKIP_COMPOSE_BUILD: "1"
+        run: |
           chmod +x tests/python/e2e/run-e2e.sh
           tests/python/e2e/run-e2e.sh --logs
 

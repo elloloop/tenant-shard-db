@@ -63,7 +63,9 @@ docker compose -f "$COMPOSE_FILE" down -v --remove-orphans >/dev/null 2>&1 || tr
 
 echo ""
 echo "[2/4] Building containers..."
-docker compose -f "$COMPOSE_FILE" build $NO_CACHE
+if [ "${SKIP_COMPOSE_BUILD:-0}" != "1" ]; then
+    docker compose -f "$COMPOSE_FILE" build $NO_CACHE
+fi
 
 echo ""
 echo "[3/4] Starting infrastructure..."

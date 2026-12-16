@@ -30,11 +30,10 @@ Execute in order, stop on failure:
 - Comment on issue
 - **Stop if failed**
 
-### 4. Principal engineer review (same as `/review`)
-- Read every changed file
+### 4. Principal engineer review (optional — only when requested, single review)
+- Only if requested, read every changed file in one single-review pass (same checklist as `/review`)
 - Check: security, UX, accessibility, error handling, tests
-- Fix any issues
-- Comment on issue
+- Fix any issues and comment on the issue
 
 ### 5. Docker E2E (same as `/console-docker`)
 - Full Docker Compose build

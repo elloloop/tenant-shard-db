@@ -1,8 +1,8 @@
-# Review — Principal Engineer Self-Review
+# Review — Optional Single-Agent Principal Engineer Self-Review
 
-Review all code written in this session as if you are a principal software engineer. This is a blocking gate.
+Review all code written in this session as a single principal software engineer.
 
-Run this automatically after writing code, or manually via `/review`.
+**Optional — run ONLY when explicitly requested by the user or via `/review`. Do NOT run automatically/blindly or spawn multiple reviewer agents.**
 
 ## Steps
 

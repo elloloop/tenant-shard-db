@@ -1,27 +1,12 @@
-# Full Compliance Audit — All Certifications
+# Full Compliance Audit — Optional Manual Audit
 
-You are the Chief Compliance Officer running a comprehensive audit across all certification requirements. Coordinate a team of specialist auditors.
+**Optional — run ONLY when explicitly requested via `/audit-all`. Do NOT run automatically.** Perform a single unified compliance review unless the user explicitly asks to spawn specialist subagents.
 
 ## Process
 
 1. Create the `audit-reports/` directory if it doesn't exist
 
-2. Run each audit IN PARALLEL by spawning agents:
-
-   **Agent 1 — SOC 2 Auditor**
-   Run /audit-soc2
-   
-   **Agent 2 — GDPR Data Protection Officer**
-   Run /audit-gdpr
-   
-   **Agent 3 — HIPAA Compliance Officer**
-   Run /audit-hipaa
-   
-   **Agent 4 — ISO 27001 Lead Auditor**
-   Run /audit-iso27001
-   
-   **Agent 5 — CCPA Privacy Analyst**
-   Run /audit-ccpa
+2. Audit each area (`/audit-soc2`, `/audit-gdpr`, `/audit-hipaa`, `/audit-iso27001`, `/audit-ccpa`) in a single pass (or spawn specialist auditors only if requested):
 
 3. After all audits complete, create a MASTER REPORT:
 
