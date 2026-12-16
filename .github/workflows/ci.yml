@@ -417,7 +417,7 @@ jobs:
         uses: docker/build-push-action@v5
         with:
           context: .
-          dockerfile: Dockerfile
+          file: Dockerfile
           target: server
           load: true
           push: false
@@ -427,7 +427,7 @@ jobs:
         uses: docker/build-push-action@v5
         with:
           context: .
-          dockerfile: tests/python/e2e/Dockerfile.e2e
+          file: tests/python/e2e/Dockerfile.e2e
           load: true
           push: false
           tags: entdb-e2e-runner:test
